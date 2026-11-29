@@ -1,55 +1,54 @@
-# DUYU HUB Roblox Studio integration
+# DUYU HUB — Single Script Edition
 
-This folder contains a safe Roblox Studio UI and configuration bridge for experiences you own or manage. It does not inject into other experiences, bypass protections, execute remote code, or provide exploit features.
+## One file to install
 
-## Files
+Download/open **[DuyuHub_SingleScript_Installer.lua](./DuyuHub_SingleScript_Installer.lua)**. This is the only Lua file you need to copy and run manually.
 
-- DuyuHubConfig.lua: ModuleScript with Supabase Project URL and Publishable key.
-- DuyuHubServer.server.lua: Script that reads public, enabled configuration rows from Supabase and exposes validated remotes.
-- DuyuHubClient.client.lua: LocalScript that creates the DUYU HUB dark interface.
+### Important platform detail
 
-## Installation
+Roblox separates server and client responsibilities:
+- `HttpService:RequestAsync()` is available to experience servers, not LocalScripts.
+- Interactive `GuiButton.Activated` events are client-side.
+
+For that reason, a single runtime Script cannot securely perform both jobs. The installer is one self-contained Lua file that automatically creates/updates the required server Script and client LocalScript in your own Roblox experience. You do not need to create or paste those scripts separately.
+
+This package is for Roblox experiences you own or are authorized to manage. It is not an executor script and does not inject into, bypass protections in, or modify other people's experiences.
+
+## Install
 
 1. Open your own experience in Roblox Studio.
-2. In Game Settings > Security, enable Allow HTTP Requests.
-3. Under ServerScriptService, create a ModuleScript named DuyuHubConfig.
-4. Paste DuyuHubConfig.lua into that ModuleScript.
-5. Copy the Project URL and Publishable/anon key from DUYU-HUB/config.js into the matching values in DuyuHubConfig. Use only the public Publishable/anon key. Never use a Secret/service_role key.
-6. Under ServerScriptService, create a Script named DuyuHubServer and paste DuyuHubServer.server.lua into it.
-7. Under StarterPlayer > StarterPlayerScripts, create a LocalScript and paste DuyuHubClient.client.lua into it.
-8. Start a Studio test session.
+2. Stop Play/Test mode and switch to Edit mode.
+3. In the installer file, edit the `DUYU_CONFIG` block:
+   - `SUPABASE_URL`: your project URL.
+   - `SUPABASE_PUBLISHABLE_KEY`: your Supabase Publishable key (or legacy anon key).
+   - Never use a Supabase Secret or `service_role` key.
+4. Copy the entire installer file.
+5. In Studio, open **View → Command Bar**.
+6. Paste the installer into the Command Bar and run it.
+7. The installer creates/updates:
+   - `ServerScriptService/DuyuHubServer`
+   - `StarterPlayer/StarterPlayerScripts/DuyuHubClient`
+8. In **Experience Settings → Security**, enable **Allow HTTP Requests**.
+9. Press Play and inspect View → Output for `[DUYU HUB] Configuration synchronized.`
 
-## Configuration behavior
+The installer can be run again after you update it; it replaces the two generated scripts by name.
 
-- The server reads app_settings, categories, and only features with enabled = true.
-- It refreshes the public configuration every 30 seconds by default.
-- Admin changes are sent to connected clients after the next refresh.
-- The Roblox client toggle is a per-session request; it does not change the Admin-controlled enabled value in Supabase.
-- The server validates requested config keys against currently enabled rows before notifying your own game code.
+## Sync and behavior
 
-## Connecting your own game behavior
-
-The server creates a server-only BindableEvent in ServerStorage named DuyuHubFeatureRequested. Your own server scripts may listen to it and implement only game-specific actions that are appropriate for your own experience.
-
-Example listener (place in a separate Script in ServerScriptService):
-
-local ServerStorage = game:GetService("ServerStorage")
-local featureEvent = ServerStorage:WaitForChild("DuyuHubFeatureRequested")
-
-featureEvent.Event:Connect(function(player, configKey, enabled)
-    print(player.Name, configKey, enabled)
-    -- Add your own validated behavior for your own Roblox experience here.
-end)
-
-Do not dynamically load or execute Lua source from a website. Keep gameplay logic in reviewed Roblox Studio scripts that you control.
+- The server reads `app_settings`, `categories`, and enabled rows from `features`.
+- It refreshes configuration every 30 seconds by default (minimum 10 seconds).
+- Changes made in the Admin website appear in active game sessions after the next successful poll.
+- The Roblox toggle is a per-player session request; it does not change the Admin-controlled `features.enabled` field.
+- The server validates each requested `config_key` against the currently enabled feature list and sends a BindableEvent to your own server code.
+- No Lua source code is downloaded or dynamically executed.
 
 ## Troubleshooting
 
-- HTTP 403/401: verify the Project URL and Publishable key; confirm Supabase features and categories SELECT policies allow public reads as configured by the DUYU HUB SQL schema.
-- No categories/features: confirm the SQL schema and seed categories were run in Supabase.
-- UI says CONFIG LOAD FAILED: check Studio Output for DUYU HUB errors and confirm Allow HTTP Requests is enabled.
-- Admin changes appear late: default polling interval is 30 seconds. Change REFRESH_INTERVAL_SECONDS in the ModuleScript if needed (minimum enforced interval is 10 seconds).
+- **401/403:** verify the project URL/key and Supabase public SELECT RLS policies.
+- **CONFIG LOAD FAILED:** confirm Allow HTTP Requests is enabled and inspect Output for the HTTP status.
+- **No categories/features:** confirm `supabase-schema.sql` was run and that the rows exist.
+- **Changes appear late:** the default refresh period is 30 seconds.
 
 ## Security
 
-A Publishable/anon key is not a password. Supabase Row Level Security must remain enabled. Do not put passwords, private tokens, service-role keys, or sensitive game settings in public configuration.
+Keep RLS enabled. A Publishable/anon key is intended for client-visible applications but is not a secret; database permissions must be enforced by RLS. Never put passwords, service-role keys, private tokens, or sensitive game settings into public configuration.
