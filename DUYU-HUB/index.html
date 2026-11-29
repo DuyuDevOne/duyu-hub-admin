@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>DUYU HUB — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <main id="loginView" class="login-wrap">
+    <section class="login-card">
+      <div class="brand-mark">D</div>
+      <p class="eyebrow">CONTROL CENTER</p>
+      <h1>DUYU <span>HUB</span></h1>
+      <p class="muted">Đăng nhập để quản lý cấu hình Script.</p>
+      <form id="loginForm" class="stack">
+        <label>Email quản trị<input id="email" type="email" autocomplete="username" placeholder="admin@example.com" required></label>
+        <label>Mật khẩu<input id="password" type="password" autocomplete="current-password" placeholder="••••••••••" required></label>
+        <button class="primary full" type="submit">Đăng nhập <span>↗</span></button>
+      </form>
+      <p id="loginError" class="error" role="alert"></p>
+      <p class="tiny muted">Quyền truy cập được xác thực bằng Supabase Auth.</p>
+    </section>
+  </main>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand" href="#"><div class="brand-mark small">D</div><div><b>DUYU HUB</b><small>ADMIN CONSOLE</small></div></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-page="overview"><span>◫</span> Tổng quan</button>
+      <button class="nav-item" data-page="features"><span>▤</span> Quản lý tính năng</button>
+      <button class="nav-item" data-page="categories"><span>▦</span> Danh mục</button>
+      <button class="nav-item" data-page="settings"><span>⚙</span> Cài đặt Hub</button>
+      <div class="sidebar-bottom">
+        <div class="connection"><i></i><span id="connectionText">Đang kết nối...</span></div>
+        <button id="logoutBtn" class="logout">↪ Đăng xuất</button>
+        <div class="version">DUYU HUB <span>v1.0.0</span></div>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <div><div class="crumb">DUYU HUB <span>/</span> <b id="pageCrumb">Tổng quan</b></div><h2 id="pageTitle">Tổng quan</h2></div>
+        <div class="top-actions"><span class="live-pill"><i></i> REALTIME</span><div class="avatar" id="avatar">D</div></div>
+      </header>
+
+      <section id="page-overview" class="page">
+        <div class="welcome-row"><div><p class="eyebrow">CONTROL CENTER / OVERVIEW</p><h3>Chào mừng trở lại.</h3><p class="muted">Theo dõi và quản lý dữ liệu DUYU HUB tại đây.</p></div><span class="date-chip" id="todayLabel">—</span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Tổng tính năng</span><b>▤</b></div><strong id="statFeatures">—</strong><small>Tất cả tính năng đã tạo</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Đang bật</span><b class="green">●</b></div><strong id="statEnabled">—</strong><small>Có thể hiển thị trong cấu hình công khai</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Danh mục</span><b>▦</b></div><strong id="statCategories">—</strong><small>Nhóm nội dung hiện có</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Phiên bản</span><b>◇</b></div><strong id="statVersion">1.0.0</strong><small>Phiên bản cấu hình Hub</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-head"><div><h3>Hoạt động nhanh</h3><p class="muted">Thao tác quản trị thường dùng</p></div></div><div class="quick-actions"><button class="quick-card" data-goto="features"><span>＋</span><b>Thêm tính năng</b><small>Tạo mục cấu hình mới</small></button><button class="quick-card" data-goto="categories"><span>▦</span><b>Tạo danh mục</b><small>Sắp xếp các nhóm</small></button><button class="quick-card" data-goto="settings"><span>⚙</span><b>Cài đặt Hub</b><small>Đổi tên và phiên bản</small></button></div></article>
+          <article class="panel status-panel"><div class="panel-head"><div><h3>Trạng thái hệ thống</h3><p class="muted">Kết nối dữ liệu trực tiếp</p></div><span class="status-dot" id="statusDot"></span></div><div class="status-line"><span>Supabase</span><b id="supabaseStatus">Đang kiểm tra</b></div><div class="status-line"><span>Realtime</span><b id="realtimeStatus">Đang chờ</b></div><div class="status-line"><span>Phiên đăng nhập</span><b class="green">Đã xác thực</b></div></article>
+        </div>
+      </section>
+
+      <section id="page-features" class="page hidden">
+        <div class="section-toolbar"><div><p class="eyebrow">CONTENT MANAGEMENT</p><h3>Quản lý tính năng</h3><p class="muted">Tạo và chỉnh sửa các mục cấu hình được đồng bộ.</p></div><button id="addFeatureBtn" class="primary">＋ Thêm tính năng</button></div>
+        <div class="filter-row"><input id="featureSearch" class="search" placeholder="⌕  Tìm tính năng..."><select id="categoryFilter"><option value="">Tất cả danh mục</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>TÊN TÍNH NĂNG</th><th>DANH MỤC</th><th>TRẠNG THÁI</th><th>CẬP NHẬT</th><th></th></tr></thead><tbody id="featuresBody"><tr><td colspan="5" class="empty">Đang tải dữ liệu...</td></tr></tbody></table></div>
+      </section>
+
+      <section id="page-categories" class="page hidden">
+        <div class="section-toolbar"><div><p class="eyebrow">ORGANIZATION</p><h3>Danh mục</h3><p class="muted">Tổ chức tính năng theo từng nhóm.</p></div><button id="addCategoryBtn" class="primary">＋ Thêm danh mục</button></div>
+        <div id="categoryGrid" class="category-grid"></div>
+      </section>
+
+      <section id="page-settings" class="page hidden">
+        <div class="section-toolbar"><div><p class="eyebrow">CONFIGURATION</p><h3>Cài đặt Hub</h3><p class="muted">Thông tin chung được lưu trong cơ sở dữ liệu.</p></div></div>
+        <form id="settingsForm" class="panel settings-form">
+          <div class="form-grid"><label>Tên Hub<input id="hubName" maxlength="40" required></label><label>Phiên bản<input id="hubVersion" maxlength="20" placeholder="1.0.0" required></label><label class="wide">Mô tả<textarea id="hubDescription" rows="3" maxlength="240"></textarea></label><label class="wide">Thông báo cập nhật<textarea id="hubAnnouncement" rows="3" maxlength="500"></textarea></label></div>
+          <div class="form-footer"><span class="muted tiny">Thay đổi sẽ được lưu và phát sự kiện Realtime.</span><button class="primary" type="submit">Lưu cài đặt</button></div>
+        </form>
+        <div class="notice"><b>Thông tin bảo mật</b><p>Không đặt Supabase service_role key, mật khẩu quản trị hoặc token GitHub trong website. Chỉ sử dụng anon/publishable key cùng Row Level Security.</p></div>
+      </section>
+    </section>
+  </div>
+
+  <dialog id="editDialog" class="modal">
+    <form id="featureForm" class="modal-card">
+      <div class="modal-head"><div><p class="eyebrow">FEATURE EDITOR</p><h3 id="featureDialogTitle">Thêm tính năng</h3></div><button type="button" class="icon-btn" data-close>×</button></div>
+      <input id="featureId" type="hidden">
+      <label>Tên tính năng<input id="featureName" maxlength="70" required placeholder="Ví dụ: Auto Quest"></label>
+      <label>Danh mục<select id="featureCategory" required></select></label>
+      <label>Mô tả<textarea id="featureDescription" rows="3" maxlength="240" placeholder="Mô tả ngắn về mục cấu hình..."></textarea></label>
+      <label>Khóa cấu hình<input id="featureKey" maxlength="70" required placeholder="auto_quest"></label>
+      <div class="modal-actions"><button type="button" class="secondary" data-close>Hủy</button><button class="primary" type="submit">Lưu tính năng</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="categoryDialog" class="modal">
+    <form id="categoryForm" class="modal-card">
+      <div class="modal-head"><div><p class="eyebrow">CATEGORY EDITOR</p><h3 id="categoryDialogTitle">Thêm danh mục</h3></div><button type="button" class="icon-btn" data-close>×</button></div>
+      <input id="categoryId" type="hidden">
+      <label>Tên danh mục<input id="categoryName" maxlength="50" required placeholder="Ví dụ: Farm"></label>
+      <label>Mô tả<input id="categoryDescription" maxlength="150" placeholder="Mô tả ngắn"></label>
+      <label>Biểu tượng<input id="categoryIcon" maxlength="8" placeholder="✦"></label>
+      <div class="modal-actions"><button type="button" class="secondary" data-close>Hủy</button><button class="primary" type="submit">Lưu danh mục</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
